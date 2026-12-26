@@ -1,6 +1,6 @@
 use core::fmt::Debug;
 
-use crate::{parser::AstNode, tokens::Token};
+use crate::tokens::Token;
 
 impl<'a> Debug for Token<'a> {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
@@ -57,17 +57,6 @@ impl<'a> Debug for Token<'a> {
             Self::RCurly => write!(f, "}}"),
 
             Self::Error(err) => f.debug_tuple("ERROR").field(err).finish(),
-        }
-    }
-}
-
-impl<'a> Debug for AstNode<'a> {
-    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-        match self {
-            Self::Error(err) => write!(f, "(error {err:?})"),
-            Self::Literal(inner) => write!(f, "{inner:?}"),
-            Self::Unary { op, operand } => write!(f, "({op:?} {operand:?})"),
-            Self::Binary { op, lhs, rhs } => write!(f, "({op:?} {lhs:?} {rhs:?})"),
         }
     }
 }
