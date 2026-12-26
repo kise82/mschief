@@ -60,62 +60,16 @@ impl<'a> Lexer<'a> {
         let start = self.cursor;
         let bytes = self.bytes;
         let len = bytes.len();
-        let mut cur = start;
+        let cur = start;
 
         match c {
-            // Identifiers & keywords
-            b'@' => {
-                cur += 1;
-                while cur < len && (bytes[cur].is_ascii_alphanumeric() || bytes[cur] == b'_') {
-                    cur += 1;
-                }
-
-                self.cursor = cur;
-
-                if (cur - start) > 1 {
-                    Var(&self.input[start + 1..cur])
-                } else {
-                    Error(LexError::new(
-                        self.line(),
-                        LexErrorKind::UnexpectedChar(c as char),
-                    ))
-                }
-            }
-
-            b'A'..=b'Z' | b'a'..=b'z' | b'_' => {
-                while cur < len && (bytes[cur].is_ascii_alphabetic() || bytes[cur] == b'_') {
-                    cur += 1;
-                }
-
-                self.cursor = cur;
-
-                Self::keyword_or_ident(&self.input[start..cur])
-            }
+            // Variables, identifiers & keywords
+            b'@' => self.variable(),
+            b'A'..=b'Z' | b'a'..=b'z' | b'_' => self.keyword_or_ident(),
 
             // Literals
             b'\'' | b'"' => self.string(c),
-
-            b'0'..=b'9' => {
-                while cur < len && bytes[cur].is_ascii_digit() {
-                    cur += 1;
-                }
-
-                if (cur + 1) < len && bytes[cur] == b'.' && bytes[cur + 1].is_ascii_digit() {
-                    cur += 2;
-                    while cur < len && bytes[cur].is_ascii_digit() {
-                        cur += 1;
-                    }
-                    self.cursor = cur;
-                    Float(&self.input[start..cur])
-                } else {
-                    self.cursor = cur;
-                    if cur - start < 20 {
-                        Integer(&self.input[start..cur])
-                    } else {
-                        Error(LexError::new(self.line(), LexErrorKind::IntOverflow))
-                    }
-                }
-            }
+            b'0'..=b'9' => self.int_or_float(),
 
             // Operators
             b'+' => double_char_token!(b'=', PlusEquals, Plus),
@@ -157,7 +111,7 @@ impl<'a> Lexer<'a> {
         }
     }
 
-    // Parsing helpers
+    // Lexing helpers
 
     #[inline(always)]
     fn skip_whitespaces_and_comments(&mut self) -> u8 {
@@ -221,7 +175,40 @@ impl<'a> Lexer<'a> {
     }
 
     #[inline(always)]
-    fn keyword_or_ident(lexeme: &'a str) -> Token<'a> {
+    fn variable(&mut self) -> Token<'a> {
+        let start = self.cursor;
+        let mut cur = start + 1;
+        while cur < self.bytes.len()
+            && (self.bytes[cur].is_ascii_alphanumeric() || self.bytes[cur] == b'_')
+        {
+            cur += 1;
+        }
+
+        self.cursor = cur;
+
+        if (cur - start) > 1 {
+            Token::Var(&self.input[start + 1..cur])
+        } else {
+            Token::Error(LexError::new(
+                self.line(),
+                LexErrorKind::UnexpectedChar('@'),
+            ))
+        }
+    }
+
+    #[inline(always)]
+    fn keyword_or_ident(&mut self) -> Token<'a> {
+        let start = self.cursor;
+        let mut cur = start + 1;
+        while cur < self.bytes.len()
+            && (self.bytes[cur].is_ascii_alphabetic() || self.bytes[cur] == b'_')
+        {
+            cur += 1;
+        }
+
+        self.cursor = cur;
+
+        let lexeme = &self.input[start..cur];
         match lexeme {
             // Keywords
             "break" => Token::Break,
@@ -269,6 +256,37 @@ impl<'a> Lexer<'a> {
             self.cursor = len;
             Token::Error(LexError::new(self.line, LexErrorKind::UnterminatedString))
         }
+    }
+
+    #[inline(always)]
+    fn int_or_float(&mut self) -> Token<'a> {
+        let start = self.cursor;
+        let mut cur = start + 1;
+        while cur < self.bytes.len() && self.bytes[cur].is_ascii_digit() {
+            cur += 1;
+        }
+
+        let ret: Token<'a>;
+        if (cur + 1) < self.bytes.len()
+            && self.bytes[cur] == b'.'
+            && self.bytes[cur + 1].is_ascii_digit()
+        {
+            cur += 2;
+            while cur < self.bytes.len() && self.bytes[cur].is_ascii_digit() {
+                cur += 1;
+            }
+            ret = Token::Float(&self.input[start..cur]);
+        } else {
+            if (cur - start) < 20 {
+                ret = Token::Integer(&self.input[start..cur]);
+            } else {
+                ret = Token::Error(LexError::new(self.line(), LexErrorKind::IntOverflow));
+            }
+        }
+
+        self.cursor = cur;
+
+        ret
     }
 }
 
