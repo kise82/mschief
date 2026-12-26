@@ -150,10 +150,7 @@ impl<'a> Lexer<'a> {
 
             b'\0' => Eof,
             _ => {
-                let c = self.input[start..]
-                    .chars()
-                    .next()
-                    .expect("There should be at least 1 `char` left");
+                let c = self.input[start..].chars().next().unwrap_or('\0');
                 self.cursor += c.len_utf8();
                 Error(LexError::new(self.line(), LexErrorKind::UnexpectedChar(c)))
             }
