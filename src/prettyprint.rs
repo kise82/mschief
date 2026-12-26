@@ -43,7 +43,9 @@ impl<'a> Debug for Token<'a> {
             Self::LessEquals => write!(f, "<="),
             Self::Greater => write!(f, ">"),
             Self::GreaterEquals => write!(f, ">="),
+            Self::Amp => write!(f, "&"),
             Self::AmpAmp => write!(f, "&&"),
+            Self::Pipe => write!(f, "|"),
             Self::PipePipe => write!(f, "||"),
 
             Self::Comma => write!(f, ","),

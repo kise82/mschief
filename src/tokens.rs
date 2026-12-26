@@ -45,7 +45,9 @@ pub enum Token<'a> {
     LessEquals,
     Greater,
     GreaterEquals,
+    Amp,
     AmpAmp,
+    Pipe,
     PipePipe,
 
     // Markers

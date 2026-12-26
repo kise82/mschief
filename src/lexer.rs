@@ -57,11 +57,6 @@ impl<'a> Lexer<'a> {
 
         self.line = self.next_line;
 
-        let start = self.cursor;
-        let bytes = self.bytes;
-        let len = bytes.len();
-        let cur = start;
-
         match c {
             // Variables, identifiers & keywords
             b'@' => self.variable(),
@@ -82,14 +77,8 @@ impl<'a> Lexer<'a> {
             b'!' => double_char_token!(b'=', BangEquals, Bang),
             b'<' => double_char_token!(b'=', LessEquals, Less),
             b'>' => double_char_token!(b'=', GreaterEquals, Greater),
-            b'&' if (cur + 1) < len && bytes[cur + 1] == b'&' => {
-                self.cursor += 2;
-                AmpAmp
-            }
-            b'|' if (cur + 1) < len && bytes[cur + 1] == b'|' => {
-                self.cursor += 2;
-                PipePipe
-            }
+            b'&' => double_char_token!(b'&', AmpAmp, Amp),
+            b'|' => double_char_token!(b'|', PipePipe, Pipe),
 
             // Markers
             b',' => single_char_token!(Comma),
@@ -104,7 +93,7 @@ impl<'a> Lexer<'a> {
 
             b'\0' => Eof,
             _ => {
-                let c = self.input[start..].chars().next().unwrap_or('\0');
+                let c = self.input[self.cursor..].chars().next().unwrap_or('\0');
                 self.cursor += c.len_utf8();
                 Error(LexError::new(self.line(), LexErrorKind::UnexpectedChar(c)))
             }
