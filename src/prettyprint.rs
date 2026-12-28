@@ -1,8 +1,8 @@
-use core::fmt::Debug;
+use core::fmt::Display;
 
 use crate::tokens::Token;
 
-impl<'a> Debug for Token<'a> {
+impl Display for Token<'_> {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
             Self::Eof => write!(f, "EOF"),

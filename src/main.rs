@@ -24,7 +24,7 @@ fn main() {
             let mut line = 0;
             if let Some(token) = lexer.next() {
                 line = lexer.line();
-                print!("{line:3} {token:?}");
+                print!("{line:3} {token}");
             }
 
             while let Some(token) = lexer.next() {
@@ -32,7 +32,7 @@ fn main() {
                     line = lexer.line();
                     print!("\n{line:3}")
                 }
-                print!(" {token:?}");
+                print!(" {token}");
             }
         }
     }

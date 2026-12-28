@@ -1,7 +1,7 @@
 use crate::error::LexError;
 
 #[repr(C)]
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Token<'a> {
     Eof,
 
