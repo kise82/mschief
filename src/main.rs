@@ -17,21 +17,8 @@ fn main() {
     let args = Args::parse();
 
     match args {
-        Args::LexerTest { file } => {
-            let script = if let Some(path) = file {
-                fs::read_to_string(path).unwrap_or_else(|e| {
-                    eprintln!("Error: {e}");
-                    process::exit(1);
-                })
-            } else {
-                let mut script = String::with_capacity(8_192);
-                let mut handle = io::stdin().lock();
-                while let Ok(n) = handle.read_line(&mut script)
-                    && n > 0
-                {}
-                script
-            };
-
+        Args::LexerTest { ref file } => {
+            let script = read_file_or_stdin(file);
             let mut lexer = Lexer::new(&script);
             let mut line = 0;
             while let Some(token) = lexer.next() {
@@ -42,5 +29,21 @@ fn main() {
                 print!(" {token:?}");
             }
         }
+    }
+}
+
+fn read_file_or_stdin(path: &Option<PathBuf>) -> String {
+    if let Some(path) = path {
+        fs::read_to_string(path).unwrap_or_else(|e| {
+            eprintln!("Error: {e}");
+            process::exit(1);
+        })
+    } else {
+        let mut data = String::with_capacity(8_192);
+        let mut handle = io::stdin().lock();
+        while let Ok(n) = handle.read_line(&mut data)
+            && n > 0
+        {}
+        data
     }
 }
