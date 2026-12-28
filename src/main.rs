@@ -20,7 +20,13 @@ fn main() {
         Args::LexerTest { ref file } => {
             let script = read_file_or_stdin(file);
             let mut lexer = Lexer::new(&script);
+
             let mut line = 0;
+            if let Some(token) = lexer.next() {
+                line = lexer.line();
+                print!("{line:3} {token:?}");
+            }
+
             while let Some(token) = lexer.next() {
                 if line != lexer.line() {
                     line = lexer.line();
